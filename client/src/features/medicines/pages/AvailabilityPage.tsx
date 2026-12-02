@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { MapPin, Phone, Clock, LogIn } from 'lucide-react';
+import { MapPin, Phone, Clock, LogIn, PillBottle } from 'lucide-react';
 import type { Medicine } from '../../../mock/types';
 import { getMedicine, getAvailability, type AvailabilityRow } from '../../../services/medicineService';
 import { createReservation } from '../../../services/reservationService';
@@ -13,11 +13,10 @@ import { Loading, ErrorBox, EmptyBox, RxBadge } from '../../../components/States
 import { Card } from '../../../components/ui/Card';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
-import { Tabs } from '../../../components/ui/Tabs';
 
 type SortKey = 'distance' | 'price';
-type ViewKey = 'list' | 'map';
 
+/** Split layout: medicine summary + pharmacy list (left) + sticky map (right), like the reference. */
 export function AvailabilityPage() {
   const { t } = useTranslation();
   const { medicineId = '' } = useParams();
@@ -29,9 +28,8 @@ export function AvailabilityPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [sort, setSort] = useState<SortKey>('distance');
-  const [view, setView] = useState<ViewKey>('list');
   const [msg, setMsg] = useState<string | null>(null);
-  const [target, setTarget] = useState<AvailabilityRow | null>(null); // modal row
+  const [target, setTarget] = useState<AvailabilityRow | null>(null);
 
   const load = () => {
     if (!geo.ready) return;
@@ -58,117 +56,163 @@ export function AvailabilityPage() {
     if (!user || !target) return;
     await createReservation(user.id, target.pharmacy.id, medicineId, quantity);
     setMsg(t('availability.reserveSuccess'));
-    load(); // refresh quantities
+    load();
   };
 
   if (loading) return <Loading />;
   if (error) return <ErrorBox message={error} onRetry={load} />;
   if (!medicine) return <EmptyBox message={t('errors.notFound')} />;
 
+  const statusTone = (qty: number) =>
+    qty === 0 ? 'danger' : qty <= 5 ? 'warning' : 'success';
+
   return (
-    <div>
-      <div className="flex flex-wrap items-center gap-4 justify-between mb-4">
-        <div>
-          <h1 className="text-2xl font-bold flex flex-wrap items-center gap-2">
-            {medicine.nameEn}
-            <span dir="rtl" className="text-lg font-normal text-ink-muted">
-              {medicine.nameAr}
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {/* Left: medicine summary + list */}
+      <section className="lg:col-span-7 flex flex-col gap-5">
+        {/* Medicine summary card */}
+        <Card className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-4">
+            <span className="w-12 h-12 rounded-lg bg-primary-soft flex items-center justify-center text-primary shrink-0">
+              <PillBottle size={26} aria-hidden="true" />
             </span>
-            {medicine.rxRequired && <RxBadge />}
-          </h1>
-          <p className="text-sm text-ink-muted mt-1">{medicine.activeIngredient}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Tabs
-            ariaLabel={t('availability.title')}
-            value={view}
-            onChange={setView}
-            items={[
-              { value: 'list', label: t('availability.listView') },
-              { value: 'map', label: t('availability.mapView') },
-            ]}
-          />
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value as SortKey)}
-            aria-label={t('common.sort')}
-            className="min-h-[44px] rounded-xl border border-edge bg-surface px-3 text-sm text-ink focus:ring-2 focus:ring-primary"
-          >
-            <option value="distance">{t('availability.sortDistance')}</option>
-            <option value="price">{t('availability.sortPrice')}</option>
-          </select>
-        </div>
-      </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl font-semibold text-ink">{medicine.nameEn}</h1>
+                {medicine.rxRequired && <RxBadge />}
+              </div>
+              <p className="text-sm text-ink-muted mt-1" dir="rtl">
+                {medicine.nameAr} · {medicine.activeIngredient}
+              </p>
+            </div>
+          </div>
+          <div className="text-start sm:text-end shrink-0">
+            <label
+              htmlFor="avail-sort"
+              className="block text-sm text-ink-muted mb-1"
+            >
+              {t('common.sort')}
+            </label>
+            <select
+              id="avail-sort"
+              value={sort}
+              onChange={(e) => setSort(e.target.value as SortKey)}
+              className="min-h-[44px] rounded-md border border-edge bg-surface px-3 text-sm text-ink focus:ring-2 focus:ring-primary"
+            >
+              <option value="distance">{t('availability.sortDistance')}</option>
+              <option value="price">{t('availability.sortPrice')}</option>
+            </select>
+            <p className="text-sm font-semibold text-primary mt-1">
+              {inStock.length} {t('availability.pharmacyCount')}
+            </p>
+          </div>
+        </Card>
 
-      <p className="text-xs text-ink-muted mb-4" role="status">
-        {geo.usingDefault ? t('availability.defaultLocation') : t('availability.locationOn')}
-      </p>
-      {msg && (
-        <p className="text-sm text-primary font-medium mb-3" role="status">
-          {msg}
+        <p className="text-xs text-ink-muted" role="status">
+          {geo.usingDefault ? t('availability.defaultLocation') : t('availability.locationOn')}
         </p>
-      )}
+        {msg && (
+          <p className="text-sm text-primary font-medium" role="status">
+            {msg}
+          </p>
+        )}
 
-      {view === 'map' && inStock.length > 0 && (
-        <div className="mb-5">
-          <AvailabilityMap rows={inStock} center={[geo.lat, geo.lng]} />
-        </div>
-      )}
-
-      {view === 'list' &&
-        (inStock.length === 0 ? (
+        {sorted.length === 0 ? (
           <EmptyBox message={t('availability.noAvailability')} />
         ) : (
-          <ul className="space-y-4">
-            {inStock.map((r) => (
-              <li key={r.pharmacy.id}>
-                <Card className="p-5 flex flex-wrap items-center justify-between gap-4">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h2 className="font-semibold text-ink">{r.pharmacy.nameEn}</h2>
-                      <Badge tone="success">{t('availability.inStock')}</Badge>
-                    </div>
-                    <p className="text-sm text-ink-muted mt-1 flex items-center gap-1.5">
-                      <MapPin size={14} aria-hidden="true" /> {r.pharmacy.address}
-                    </p>
-                    <p className="text-sm text-ink-muted mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Phone size={14} aria-hidden="true" /> {r.pharmacy.phone}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <Clock size={14} aria-hidden="true" /> {r.pharmacy.hours}
-                      </span>
-                    </p>
-                  </div>
+          <ul className="flex flex-col gap-4">
+            {sorted.map((r) => {
+              const tone = statusTone(r.quantity);
+              const stockLabel =
+                r.quantity === 0
+                  ? t('availability.outOfStock')
+                  : tone === 'warning'
+                    ? `${t('availability.lowStock')} (${r.quantity})`
+                    : `${t('availability.inStock')} (${r.quantity})`;
+              return (
+                <li key={r.pharmacy.id}>
+                  <Card
+                    className={`p-5 flex flex-col gap-4 ${
+                      target?.pharmacy.id === r.pharmacy.id ? 'border-2 border-primary' : ''
+                    } ${r.quantity === 0 ? 'opacity-80' : ''}`}
+                  >
+                    <header className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h2 className="text-lg font-semibold text-ink">{r.pharmacy.nameEn}</h2>
+                        <p className="text-sm text-ink-muted mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin size={14} aria-hidden="true" />
+                            {r.distanceKm} {t('common.km')} · {r.pharmacy.address}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Clock size={14} aria-hidden="true" /> {r.pharmacy.hours}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Phone size={14} aria-hidden="true" /> {r.pharmacy.phone}
+                          </span>
+                        </p>
+                      </div>
+                      <Badge tone={tone}>
+                        <span
+                          className={`w-2 h-2 rounded-full ${
+                            tone === 'success'
+                              ? 'bg-success'
+                              : tone === 'warning'
+                                ? 'bg-notice-text'
+                                : 'bg-danger'
+                          }`}
+                          aria-hidden="true"
+                        />
+                        {stockLabel}
+                      </Badge>
+                    </header>
 
-                  <div className="text-end">
-                    <p className="text-xl font-bold text-primary">
-                      {r.price} {t('common.currency')}
-                    </p>
-                    <p className="text-sm text-ink-muted">
-                      {t('availability.quantity')}: {r.quantity} · {r.distanceKm} {t('common.km')}
-                    </p>
-
-                    {/* Reserve is patient-only; others get a prompt or nothing. */}
-                    {user?.role === 'patient' ? (
-                      <Button className="mt-2" onClick={() => setTarget(r)}>
-                        {t('availability.reserve')}
-                      </Button>
-                    ) : !user ? (
-                      <Link
-                        to="/login"
-                        className="mt-2 inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl border border-edge text-sm font-semibold text-ink hover:border-primary"
-                      >
-                        <LogIn size={16} aria-hidden="true" />
-                        {t('availability.loginToReserve')}
-                      </Link>
-                    ) : null}
-                  </div>
-                </Card>
-              </li>
-            ))}
+                    <footer className="flex items-center justify-between gap-3 pt-3 border-t border-edge">
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-2xl font-semibold text-ink tabular-nums">
+                          {r.price.toFixed(2)} {t('common.currency')}
+                        </span>
+                      </div>
+                      {r.quantity > 0 ? (
+                        user?.role === 'patient' ? (
+                          <Button onClick={() => setTarget(r)}>{t('availability.reserve')}</Button>
+                        ) : !user ? (
+                          <Link
+                            to="/login"
+                            className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-md border border-edge text-sm font-semibold text-ink hover:border-primary"
+                          >
+                            <LogIn size={16} aria-hidden="true" />
+                            {t('availability.loginToReserve')}
+                          </Link>
+                        ) : null
+                      ) : (
+                        <span className="text-sm text-ink-muted">{t('availability.unavailable')}</span>
+                      )}
+                    </footer>
+                  </Card>
+                </li>
+              );
+            })}
           </ul>
-        ))}
+        )}
+      </section>
+
+      {/* Right: sticky map */}
+      <aside className="lg:col-span-5 lg:sticky lg:top-28">
+        <Card className="overflow-hidden">
+          <div className="px-5 py-3 border-b border-edge flex items-center justify-between gap-2">
+            <span className="text-sm font-semibold text-ink">{t('availability.mapView')}</span>
+            <span className="text-sm text-ink-muted">{t('availability.mapRegion')}</span>
+          </div>
+          {inStock.length > 0 ? (
+            <AvailabilityMap rows={inStock} center={[geo.lat, geo.lng]} />
+          ) : (
+            <div className="h-64 flex items-center justify-center bg-surface-2 text-sm text-ink-muted">
+              {t('availability.noAvailability')}
+            </div>
+          )}
+        </Card>
+      </aside>
 
       <ReserveModal
         open={!!target}
@@ -177,6 +221,7 @@ export function AvailabilityPage() {
         pharmacyName={target?.pharmacy.nameEn ?? ''}
         unitPrice={target?.price ?? 0}
         availableQty={target?.quantity ?? 0}
+        rxRequired={medicine.rxRequired}
         onConfirm={onConfirmReserve}
       />
     </div>

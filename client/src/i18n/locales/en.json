@@ -103,7 +103,17 @@
     "rxRequired": "Prescription required",
     "reserveSuccess": "Reservation created",
     "reserveError": "Could not create reservation",
-    "loginToReserve": "Log in as a patient to reserve"
+    "loginToReserve": "Log in as a patient to reserve",
+    "reserveTitle": "Reserve medicine",
+    "reserveHold": "Hold for counter pickup within 2 hours",
+    "confirmReserve": "Confirm reservation",
+    "totalDue": "Total due at pickup",
+    "rxHint": "Please bring a valid doctor's prescription when picking up this medicine at the pharmacy.",
+    "availableCount": "{{count}} units available",
+    "lowStock": "Low stock",
+    "unavailable": "Unavailable",
+    "pharmacyCount": "pharmacies found",
+    "mapRegion": "Cairo"
   },
   "reservations": {
     "title": "My reservations",

@@ -103,7 +103,17 @@
     "rxRequired": "يتطلب وصفة طبية",
     "reserveSuccess": "تم إنشاء الحجز",
     "reserveError": "تعذر إنشاء الحجز",
-    "loginToReserve": "سجل الدخول كمريض للحجز"
+    "loginToReserve": "سجل الدخول كمريض للحجز",
+    "reserveTitle": "حجز الدواء",
+    "reserveHold": "احجز للاستلام من الكاونتر خلال ساعتين",
+    "confirmReserve": "تأكيد الحجز",
+    "totalDue": "الإجمالي المستحق عند الاستلام",
+    "rxHint": "يرجى إحضار وصفة طبية سارية عند استلام هذا الدواء من الصيدلية.",
+    "availableCount": "{{count}} وحدات متوفرة",
+    "lowStock": "مخزون منخفض",
+    "unavailable": "غير متوفر",
+    "pharmacyCount": "صيدلية",
+    "mapRegion": "القاهرة"
   },
   "reservations": {
     "title": "حجوزاتي",
