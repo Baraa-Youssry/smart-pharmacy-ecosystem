@@ -1,9 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Search, Stethoscope } from 'lucide-react';
 import type { Medicine } from '../../../mock/types';
 import { searchMedicines, getCategories } from '../../../services/medicineService';
 import { Loading, ErrorBox, EmptyBox, RxBadge } from '../../../components/States';
+import { Card } from '../../../components/ui/Card';
+import { Button } from '../../../components/ui/Button';
 
 /** Home = landing hero + medicine search results. */
 export function HomePage() {
@@ -61,41 +64,51 @@ export function HomePage() {
 
   return (
     <div>
-      <section className="text-center py-10">
-        <h1 className="text-3xl sm:text-4xl font-bold">
-          {t('home.title')} <span className="text-green-600 dark:text-green-400">{t('home.subtitle')}</span>
+      <section className="text-center py-12">
+        <h1 className="text-3xl sm:text-5xl font-bold tracking-tight">
+          {t('home.title')}{' '}
+          <span className="text-primary">{t('home.subtitle')}</span>
         </h1>
-        <p className="mt-3 text-gray-600 dark:text-gray-400 max-w-xl mx-auto">{t('home.description')}</p>
+        <p className="mt-4 text-ink-muted max-w-xl mx-auto">{t('home.description')}</p>
 
-        <form onSubmit={onSubmit} className="mt-6 max-w-xl mx-auto flex flex-col sm:flex-row gap-2">
-          <input
-            type="search"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={t('home.searchPlaceholder')}
-            aria-label={t('home.searchLabel')}
-            className="flex-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-4 py-2.5 focus:ring-2 focus:ring-green-500 outline-none"
-          />
+        <form onSubmit={onSubmit} className="mt-8 max-w-2xl mx-auto flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search
+              size={18}
+              className="absolute inset-y-0 start-4 my-auto text-ink-muted"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={t('home.searchPlaceholder')}
+              aria-label={t('home.searchLabel')}
+              className="w-full min-h-[52px] rounded-xl border border-edge bg-surface ps-11 pe-4 text-ink placeholder:text-ink-muted shadow-card focus:outline-none focus:ring-2 focus:ring-primary"
+            />
+          </div>
           <select
             value={category}
             onChange={(e) => onCategory(e.target.value)}
-            aria-label={t('availability.title')}
-            className="rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2.5 focus:ring-2 focus:ring-green-500 outline-none"
+            aria-label={t('common.all')}
+            className="min-h-[52px] rounded-xl border border-edge bg-surface px-4 text-ink focus:outline-none focus:ring-2 focus:ring-primary"
           >
             <option value="">{t('common.all')}</option>
             {categories.map((c) => (
-              <option key={c} value={c}>{c}</option>
+              <option key={c} value={c}>
+                {c}
+              </option>
             ))}
           </select>
-          <button
-            type="submit"
-            className="px-5 py-2.5 rounded-lg bg-green-600 text-white font-medium hover:bg-green-700"
-          >
+          <Button type="submit" className="min-h-[52px] px-6">
             {t('common.search')}
-          </button>
+          </Button>
         </form>
 
-        <p className="mt-4 text-xs text-gray-500 dark:text-gray-400">{t('home.notMedicalAdvice')}</p>
+        <p className="mt-5 inline-flex items-center gap-1.5 text-xs text-ink-muted">
+          <Stethoscope size={14} aria-hidden="true" />
+          {t('home.notMedicalAdvice')}
+        </p>
       </section>
 
       <section aria-live="polite">
@@ -105,20 +118,23 @@ export function HomePage() {
           <EmptyBox message={t('common.noResults')} />
         )}
         {!loading && !error && results && results.length > 0 && (
-          <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {results.map((m) => (
               <li key={m.id}>
-                <Link
-                  to={`/availability/${m.id}`}
-                  className="block rounded-xl bg-white dark:bg-gray-800 p-4 shadow-sm ring-1 ring-gray-200 dark:ring-gray-700 hover:ring-green-400 transition-all"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <h2 className="font-semibold">{m.nameEn}</h2>
-                    {m.rxRequired && <RxBadge />}
-                  </div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-1" dir="rtl">{m.nameAr}</p>
-                  <p className="text-sm text-gray-500 dark:text-gray-500 mt-2">{m.activeIngredient}</p>
-                  <p className="text-xs text-green-700 dark:text-green-400 mt-1">{m.categoryEn}</p>
+                <Link to={`/availability/${m.id}`} className="block h-full">
+                  <Card className="p-5 h-full hover:border-primary transition-colors">
+                    <div className="flex items-start justify-between gap-2">
+                      <h2 className="font-semibold text-ink">{m.nameEn}</h2>
+                      {m.rxRequired && <RxBadge />}
+                    </div>
+                    <p className="text-sm text-ink-muted mt-1" dir="rtl">
+                      {m.nameAr}
+                    </p>
+                    <p className="text-sm text-ink-muted mt-3">{m.activeIngredient}</p>
+                    <p className="mt-3 inline-block rounded-full bg-primary-soft text-primary text-xs font-semibold px-2.5 py-1">
+                      {m.categoryEn}
+                    </p>
+                  </Card>
                 </Link>
               </li>
             ))}

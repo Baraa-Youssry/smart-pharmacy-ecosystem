@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ChevronDown, Check } from 'lucide-react';
 
 // Dropdown opens/closes on click; closes when clicking outside.
 export function LanguageSwitcher() {
@@ -29,20 +30,20 @@ export function LanguageSwitcher() {
     <div className="relative" ref={rootRef} role="group" aria-label={t('common.language')}>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+        className="h-11 flex items-center gap-1.5 px-3 rounded-xl text-sm font-medium text-ink bg-surface-2 border border-edge hover:border-primary transition-colors"
         aria-haspopup="listbox"
         aria-expanded={open}
       >
-        <span aria-hidden="true" className="text-lg">{current.code === 'ar' ? '🇪🇬' : '🇺🇸'}</span>
+        <span className="text-base" aria-hidden="true">
+          {current.code === 'ar' ? '🇸🇦' : '🇬🇧'}
+        </span>
         <span className="hidden sm:block">{current.nativeLabel}</span>
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
+        <ChevronDown size={16} aria-hidden="true" />
       </button>
 
       {open && (
         <ul
-          className="absolute right-0 mt-2 w-36 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-50"
+          className="absolute end-0 mt-2 w-40 rounded-xl border border-edge bg-surface shadow-card py-1 z-50"
           role="listbox"
         >
           {languages.map((lang) => (
@@ -52,14 +53,19 @@ export function LanguageSwitcher() {
                   i18n.changeLanguage(lang.code);
                   setOpen(false);
                 }}
-                className={`w-full text-left px-4 py-2 text-sm flex items-center gap-2 transition-colors ${
+                className={`w-full flex items-center gap-2 px-4 py-3 min-h-[44px] text-sm transition-colors ${
                   lang.code === i18n.language
-                    ? 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 font-medium'
-                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                    ? 'text-primary font-semibold bg-primary-soft'
+                    : 'text-ink hover:bg-surface-2'
                 }`}
               >
-                <span aria-hidden="true" className="text-lg">{lang.code === 'ar' ? '🇪🇬' : '🇺🇸'}</span>
+                <span className="text-base" aria-hidden="true">
+                  {lang.code === 'ar' ? '🇸🇦' : '🇬🇧'}
+                </span>
                 <span>{lang.nativeLabel}</span>
+                {lang.code === i18n.language && (
+                  <Check size={16} className="ms-auto" aria-hidden="true" />
+                )}
               </button>
             </li>
           ))}

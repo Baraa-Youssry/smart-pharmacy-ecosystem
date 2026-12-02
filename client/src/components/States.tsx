@@ -1,13 +1,18 @@
 import { useTranslation } from 'react-i18next';
+import { Skeleton } from './ui/Skeleton';
+import { EmptyState } from './ui/EmptyState';
+import { Badge } from './ui/Badge';
+import { AlertTriangle } from 'lucide-react';
+import type { ReactNode } from 'react';
 
-/** Small shared UI states so every page handles loading/empty/error the same way. */
+/** Thin wrappers so pages share one loading/empty/error/Rx visual language. */
 
 export function Loading() {
   const { t } = useTranslation();
   return (
-    <div className="py-16 text-center text-gray-500 dark:text-gray-400" role="status">
-      <div className="inline-block h-8 w-8 animate-spin rounded-full border-2 border-green-500 border-t-transparent mb-2" />
-      <p>{t('common.loading')}</p>
+    <div role="status" aria-label={t('common.loading')}>
+      <p className="text-sm text-ink-muted mb-3">{t('common.loading')}</p>
+      <Skeleton count={3} />
     </div>
   );
 }
@@ -15,12 +20,16 @@ export function Loading() {
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
   const { t } = useTranslation();
   return (
-    <div className="py-10 text-center" role="alert">
-      <p className="text-red-600 dark:text-red-400 mb-3">{message}</p>
+    <div
+      role="alert"
+      className="flex flex-col items-center gap-3 py-10 text-center rounded-card border border-danger/30 bg-danger/5 px-4"
+    >
+      <AlertTriangle size={28} className="text-danger" aria-hidden="true" />
+      <p className="text-danger font-medium">{message}</p>
       {onRetry && (
         <button
           onClick={onRetry}
-          className="px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-800 text-sm hover:bg-gray-200 dark:hover:bg-gray-700"
+          className="min-h-[44px] px-4 rounded-xl bg-surface border border-edge text-sm font-semibold hover:border-primary"
         >
           {t('common.retry')}
         </button>
@@ -30,19 +39,20 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
 }
 
 export function EmptyBox({ message }: { message: string }) {
-  return (
-    <div className="py-16 text-center text-gray-500 dark:text-gray-400" role="status">
-      <p>{message}</p>
-    </div>
-  );
+  return <EmptyState title={message} />;
 }
 
 /** Amber "Prescription required" pill for rx_required medicines. */
 export function RxBadge() {
   const { t } = useTranslation();
   return (
-    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200">
+    <Badge tone="warning">
+      <span aria-hidden="true">℞</span>
       {t('availability.rxRequired')}
-    </span>
+    </Badge>
   );
+}
+
+export function LoadingBlock({ children }: { children: ReactNode }) {
+  return <>{children}</>;
 }

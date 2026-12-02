@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Pill, LogOut } from 'lucide-react';
 import { useAuth } from '../features/auth/AuthContext';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
+import { Banner } from '../components/ui/Banner';
+import { Button } from '../components/ui/Button';
 import { resetDemoData } from '../services/demoService';
 
-/**
- * App shell: header (nav + language + theme + logout),
- * a visible "Demo data" banner, and the page content via <Outlet />.
- */
+/** App shell: demo banner, header (brand + nav + controls), page via <Outlet />. */
 export function Layout() {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
@@ -22,43 +22,41 @@ export function Layout() {
     setTimeout(() => navigate(0), 600); // reload to reseed + clear session
   };
 
+  const navCls = ({ isActive }: { isActive: boolean }) =>
+    `px-3 py-2 rounded-xl text-sm font-medium min-h-[40px] flex items-center ${
+      isActive
+        ? 'bg-primary-soft text-primary'
+        : 'text-ink-muted hover:text-ink hover:bg-surface-2'
+    }`;
+
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
-      {/* Demo banner — always visible so nobody mistakes data for real. */}
-      <div className="bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-100 text-center text-xs sm:text-sm py-1.5 px-3">
-        {t('common.demoBanner')}
+    <div className="min-h-screen bg-bg text-ink">
+      <Banner>
+        <span>{t('common.demoBanner')}</span>
         <button
           onClick={onReset}
-          className="mx-2 underline font-medium hover:text-amber-700 dark:hover:text-amber-300"
+          className="mx-2 underline font-semibold hover:opacity-80"
         >
           {resetMsg ? t('common.resetDone') : t('common.resetDemo')}
         </button>
-      </div>
+      </Banner>
 
-      <header className="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950">
-        <div className="mx-auto max-w-6xl px-4 h-14 flex items-center gap-4">
-          <Link to="/" className="font-bold text-green-600 dark:text-green-400 shrink-0">
-            {t('common.appName')}
+      <header className="border-b border-edge bg-surface">
+        <div className="mx-auto max-w-6xl px-4 h-16 flex items-center gap-4">
+          <Link to="/" className="flex items-center gap-2 font-bold text-primary shrink-0">
+            <Pill size={22} aria-hidden="true" />
+            <span className="hidden sm:block">{t('common.appName')}</span>
+            <span className="sm:hidden">SPE</span>
           </Link>
 
-          <nav className="flex items-center gap-1 sm:gap-2 text-sm flex-1 min-w-0 overflow-x-auto">
+          <nav className="flex items-center gap-1 flex-1 min-w-0 overflow-x-auto">
             {user?.role === 'patient' && (
-              <NavLink
-                to="/reservations"
-                className={({ isActive }) =>
-                  `px-2 py-1 rounded ${isActive ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'hover:bg-gray-100 dark:hover:bg-gray-800'}`
-                }
-              >
+              <NavLink to="/reservations" className={navCls}>
                 {t('reservations.title')}
               </NavLink>
             )}
             {user?.role === 'pharmacy' && (
-              <NavLink
-                to="/pharmacy"
-                className={({ isActive }) =>
-                  `px-2 py-1 rounded ${isActive ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'hover:bg-gray-100 dark:hover:bg-gray-800'}`
-                }
-              >
+              <NavLink to="/pharmacy" className={navCls}>
                 {t('pharmacy.dashboard')}
               </NavLink>
             )}
@@ -68,26 +66,21 @@ export function Layout() {
             <LanguageSwitcher />
             <ThemeToggle />
             {user ? (
-              <button
-                onClick={async () => {
-                  await logout();
-                  navigate('/login');
-                }}
-                className="px-3 py-1.5 rounded-lg text-sm bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700"
-              >
-                {t('auth.logout')}
-              </button>
+              <Button variant="secondary" onClick={async () => { await logout(); navigate('/login'); }}>
+                <LogOut size={16} aria-hidden="true" />
+                <span className="hidden sm:inline">{t('auth.logout')}</span>
+              </Button>
             ) : (
               <>
                 <Link
                   to="/login"
-                  className="px-3 py-1.5 rounded-lg text-sm hover:bg-gray-100 dark:hover:bg-gray-800"
+                  className="px-3 py-2 rounded-xl text-sm font-medium min-h-[44px] flex items-center text-ink-muted hover:text-ink hover:bg-surface-2"
                 >
                   {t('auth.login')}
                 </Link>
                 <Link
                   to="/register"
-                  className="px-3 py-1.5 rounded-lg text-sm bg-green-600 text-white hover:bg-green-700"
+                  className="px-4 py-2.5 rounded-xl text-sm font-semibold min-h-[44px] flex items-center bg-primary text-white dark:text-slate-900 hover:bg-primary-strong"
                 >
                   {t('auth.register')}
                 </Link>
@@ -97,7 +90,7 @@ export function Layout() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6">
+      <main className="mx-auto max-w-6xl px-4 py-8">
         <Outlet />
       </main>
     </div>
