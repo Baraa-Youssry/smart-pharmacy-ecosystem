@@ -69,6 +69,29 @@ export async function getCategories(): Promise<string[]> {
   return [...new Set(db.medicines.map((m) => m.categoryEn))].sort();
 }
 
+export interface MedicineSummary {
+  /** Lowest in-stock price across pharmacies, null if none carry it. */
+  minPrice: number | null;
+  /** Number of pharmacies with quantity > 0. */
+  nearbyCount: number;
+}
+
+/** Batch summary for cards: min price + how many pharmacies stock each medicine. */
+export async function getMedicineSummaries(ids: string[]): Promise<Record<string, MedicineSummary>> {
+  await delay(100);
+  const db = readDb();
+  const out: Record<string, MedicineSummary> = {};
+  for (const id of ids) {
+    const rows = db.stock.filter((s) => s.medicineId === id && s.quantity > 0);
+    const prices = rows.map((s) => s.price);
+    out[id] = {
+      minPrice: prices.length ? Math.min(...prices) : null,
+      nearbyCount: rows.length,
+    };
+  }
+  return out;
+}
+
 /** Exposed for tests/demos: raw stock lookup. */
 export async function getStockForPharmacy(pharmacyId: string): Promise<StockItem[]> {
   await delay(150);
