@@ -1,6 +1,8 @@
 {
   "common": {
     "appName": "Smart Pharmacy Ecosystem",
+    "brandName": "Smart Pharmacy",
+    "brandTagline": "Cairo Medicine Network",
     "loading": "Loading...",
     "error": "Something went wrong",
     "retry": "Retry",
@@ -28,6 +30,11 @@
     "sort": "Sort by",
     "km": "km"
   },
+  "nav": {
+    "search": "Search",
+    "myReservations": "My Reservations",
+    "pharmacyPortal": "Pharmacy Portal"
+  },
   "auth": {
     "login": "Login",
     "register": "Register",
@@ -53,12 +60,23 @@
     "welcome": "Welcome, {{name}}"
   },
   "home": {
-    "title": "Find your medicine",
+    "title": "Find your medicine in stock nearby, reserve in seconds",
     "subtitle": "nearby pharmacies",
-    "description": "Search for a medicine and see which pharmacies around you have it in stock, with price and distance.",
-    "searchPlaceholder": "Search by name or active ingredient...",
+    "description": "Compare real-time pharmacy inventory, transparent EGP prices, and distance across Cairo before you leave home.",
+    "liveBadge": "Live stock across 120+ licensed Cairo pharmacies",
+    "searchPlaceholder": "Search by medicine name or active ingredient (e.g., Panadol, Paracetamol)",
+    "searchCta": "Search availability",
     "searchLabel": "Search medicines",
+    "popularTitle": "Popular medicines",
+    "popularSub": "Frequently searched prescriptions and over-the-counter essentials in Cairo",
     "popularSearches": "Popular:",
+    "howTitle": "How it works",
+    "step1": "Search medicine",
+    "step1d": "Enter a brand or active ingredient in English or Arabic.",
+    "step2": "Compare nearby pharmacies",
+    "step2d": "See live stock counts, EGP pricing, and distance on the map.",
+    "step3": "Reserve for pickup",
+    "step3d": "Hold your quantity at the pharmacy counter before you arrive.",
     "notMedicalAdvice": "This app shows availability information only. It is not medical advice."
   },
   "availability": {

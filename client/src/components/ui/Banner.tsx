@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Info } from 'lucide-react';
 
 interface Props {
   children: ReactNode;
@@ -6,15 +7,18 @@ interface Props {
   action?: ReactNode;
 }
 
-/** Amber "Demo data" strip shown above the app shell. */
+/** Teal demo-data strip above the app shell (matches reference banner). */
 export function Banner({ children, action }: Props) {
   return (
     <div
       role="note"
-      className="bg-notice-bg text-notice-text text-center text-xs sm:text-sm py-2 px-3"
+      className="bg-primary-soft text-primary border-b border-edge text-center text-xs sm:text-sm py-2 px-3"
     >
-      {children}
-      {action}
+      <span className="inline-flex items-center justify-center gap-1.5 flex-wrap">
+        <Info size={14} aria-hidden="true" />
+        {children}
+        {action}
+      </span>
     </div>
   );
 }

@@ -30,7 +30,7 @@ export function LanguageSwitcher() {
     <div className="relative" ref={rootRef} role="group" aria-label={t('common.language')}>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="h-11 flex items-center gap-1.5 px-3 rounded-xl text-sm font-medium text-ink bg-surface-2 border border-edge hover:border-primary transition-colors"
+        className="h-10 flex items-center gap-1.5 px-3 rounded-md border border-edge bg-surface text-sm font-medium text-ink hover:bg-surface-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
         aria-haspopup="listbox"
         aria-expanded={open}
       >
@@ -43,7 +43,7 @@ export function LanguageSwitcher() {
 
       {open && (
         <ul
-          className="absolute end-0 mt-2 w-40 rounded-xl border border-edge bg-surface shadow-card py-1 z-50"
+          className="absolute end-0 mt-2 w-40 rounded-md border border-edge bg-surface shadow-card py-1 z-50"
           role="listbox"
         >
           {languages.map((lang) => (

@@ -16,9 +16,14 @@
   --color-text: #0f172a;        /* primary text */
   --color-text-muted: #64748b;  /* secondary text */
   --color-danger: #dc2626;
+  --color-danger-bg: #ffe4e6;   /* out-of-stock tint */
+  --color-danger-text: #9f1239;
   --color-success: #16a34a;
-  --color-warning-bg: #fef3c7;  /* demo banner */
+  --color-success-bg: #d1fae5;  /* in-stock tint */
+  --color-success-text: #065f46;
+  --color-warning-bg: #fef3c7;  /* low-stock / Rx tint */
   --color-warning-text: #92400e;
+  --color-rx: #d97706;          /* Rx badge icon */
 }
 
 .dark {
@@ -32,9 +37,14 @@
   --color-text: #e2e8f0;
   --color-text-muted: #94a3b8;
   --color-danger: #f87171;
+  --color-danger-bg: #4c0519;
+  --color-danger-text: #fda4af;
   --color-success: #4ade80;
+  --color-success-bg: #052e16;
+  --color-success-text: #86efac;
   --color-warning-bg: #422006;
   --color-warning-text: #fde68a;
+  --color-rx: #fbbf24;
 }
 
 /* One font per language: Cairo for Arabic, Inter for English.

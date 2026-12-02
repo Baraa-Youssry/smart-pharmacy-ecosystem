@@ -19,12 +19,21 @@ export default {
           DEFAULT: 'var(--color-text)',
           muted: 'var(--color-text-muted)',
         },
-        danger: 'var(--color-danger)',
-        success: 'var(--color-success)',
+        danger: {
+          DEFAULT: 'var(--color-danger)',
+          bg: 'var(--color-danger-bg)',
+          text: 'var(--color-danger-text)',
+        },
+        success: {
+          DEFAULT: 'var(--color-success)',
+          bg: 'var(--color-success-bg)',
+          text: 'var(--color-success-text)',
+        },
         notice: {
           bg: 'var(--color-warning-bg)',
           text: 'var(--color-warning-text)',
         },
+        rx: 'var(--color-rx)',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
@@ -34,7 +43,7 @@ export default {
         card: '0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px rgb(15 23 42 / 0.06)',
       },
       borderRadius: {
-        card: '1.25rem', // large rounded cards
+        card: '1.25rem', // large rounded cards (matches reference rounded-xl ~24px feel)
       },
     },
   },
