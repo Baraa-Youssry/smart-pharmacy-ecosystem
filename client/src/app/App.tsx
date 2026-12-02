@@ -4,10 +4,13 @@ import { Layout } from './Layout';
 import { ProtectedRoute } from './ProtectedRoute';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
+import { HomePage } from '../features/medicines/pages/HomePage';
+import { AvailabilityPage } from '../features/medicines/pages/AvailabilityPage';
+import { MyReservationsPage } from '../features/reservations/pages/MyReservationsPage';
 
-// Real pages replace these stubs in Phases 4–5.
-function Placeholder({ label }: { label: string }) {
-  return <div className="py-16 text-center text-gray-500 dark:text-gray-400">{label}</div>;
+// Pharmacy dashboard is wired in Phase 5.
+function PharmacyPlaceholder() {
+  return <div className="py-16 text-center text-gray-500 dark:text-gray-400">Dashboard — Phase 5</div>;
 }
 
 export function App() {
@@ -19,19 +22,19 @@ export function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
 
-          {/* Everything below shares the Layout shell */}
+          {/* Shared shell */}
           <Route element={<Layout />}>
-            <Route path="/" element={<Placeholder label="Home — coming in Phase 4" />} />
-            <Route path="/availability/:medicineId" element={<Placeholder label="Availability — Phase 4" />} />
+            <Route path="/" element={<HomePage />} />
+            <Route path="/availability/:medicineId" element={<AvailabilityPage />} />
 
             {/* Patient-only */}
             <Route element={<ProtectedRoute role="patient" />}>
-              <Route path="/reservations" element={<Placeholder label="My reservations — Phase 4" />} />
+              <Route path="/reservations" element={<MyReservationsPage />} />
             </Route>
 
             {/* Pharmacy-only */}
             <Route element={<ProtectedRoute role="pharmacy" />}>
-              <Route path="/pharmacy" element={<Placeholder label="Dashboard — Phase 5" />} />
+              <Route path="/pharmacy" element={<PharmacyPlaceholder />} />
             </Route>
           </Route>
 
