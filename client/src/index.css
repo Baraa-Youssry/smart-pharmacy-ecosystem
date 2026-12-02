@@ -2,6 +2,50 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── Design tokens (single source of truth) ───────────────────────
+   Components must use Tailwind classes mapped to these variables
+   (see tailwind.config.js) — never hardcode hex values in TSX. */
+:root {
+  --color-bg: #f8fafc;          /* page background (light) */
+  --color-surface: #ffffff;     /* cards */
+  --color-surface-2: #f1f5f9;   /* subtle fills (inputs, chips) */
+  --color-primary: #0d9488;     /* teal 600 — brand */
+  --color-primary-strong: #0f766e; /* teal 700 — hover */
+  --color-primary-soft: #ccfbf1; /* teal 100 — soft accents */
+  --color-border: #e2e8f0;      /* thin borders */
+  --color-text: #0f172a;        /* primary text */
+  --color-text-muted: #64748b;  /* secondary text */
+  --color-danger: #dc2626;
+  --color-success: #16a34a;
+  --color-warning-bg: #fef3c7;  /* demo banner */
+  --color-warning-text: #92400e;
+}
+
+.dark {
+  --color-bg: #0b1220;          /* dark background */
+  --color-surface: #111a2e;
+  --color-surface-2: #1a2438;
+  --color-primary: #2dd4bf;     /* teal 400 — readable on dark */
+  --color-primary-strong: #14b8a6;
+  --color-primary-soft: #134e4a;
+  --color-border: #243044;
+  --color-text: #e2e8f0;
+  --color-text-muted: #94a3b8;
+  --color-danger: #f87171;
+  --color-success: #4ade80;
+  --color-warning-bg: #422006;
+  --color-warning-text: #fde68a;
+}
+
+/* One font per language: Cairo for Arabic, Inter for English.
+   i18n/index.ts keeps <html lang> in sync with the active language. */
+html[lang='ar'] body {
+  font-family: 'Cairo', system-ui, sans-serif;
+}
+html[lang='en'] body {
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
 /* Leaflet must work inside RTL documents too. */
 .leaflet-container {
   direction: ltr;
