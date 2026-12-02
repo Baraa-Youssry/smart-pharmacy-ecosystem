@@ -19,7 +19,7 @@ interface Props {
 /** OpenStreetMap view of the pharmacies that stock the medicine. */
 export function AvailabilityMap({ rows, center }: Props) {
   return (
-    <div className="h-80 rounded-lg overflow-hidden ring-1 ring-gray-200 dark:ring-gray-700">
+    <div className="h-80 rounded-card overflow-hidden border border-edge shadow-card">
       <MapContainer center={center} zoom={12} scrollWheelZoom className="h-full w-full">
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
