@@ -1,8 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { LogIn } from 'lucide-react';
 import { useAuth } from '../AuthContext';
+import { Card } from '../../../components/ui/Card';
+import { Input } from '../../../components/ui/Input';
+import { Button } from '../../../components/ui/Button';
 
+/** Sign-in form (demo accounts listed below the form). */
 export function LoginPage() {
   const { t } = useTranslation();
   const { login } = useAuth();
@@ -34,47 +39,52 @@ export function LoginPage() {
 
   return (
     <div className="max-w-sm mx-auto mt-10">
-      <h1 className="text-2xl font-bold mb-6">{t('auth.login')}</h1>
-      <form onSubmit={onSubmit} className="space-y-4 bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm ring-1 ring-gray-200 dark:ring-gray-700">
-        <div>
-          <label className="block text-sm font-medium mb-1" htmlFor="email">{t('auth.email')}</label>
-          <input
+      <h1 className="text-2xl font-bold mb-6 flex items-center gap-2">
+        <LogIn size={24} className="text-primary" aria-hidden="true" />
+        {t('auth.login')}
+      </h1>
+      <Card className="p-6">
+        <form onSubmit={onSubmit} className="space-y-4">
+          <Input
             id="email"
             type="email"
+            label={t('auth.email')}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 focus:ring-2 focus:ring-green-500 outline-none"
             autoComplete="email"
+            required
           />
-        </div>
-        <div>
-          <label className="block text-sm font-medium mb-1" htmlFor="password">{t('auth.password')}</label>
-          <input
+          <Input
             id="password"
             type="password"
+            label={t('auth.password')}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 focus:ring-2 focus:ring-green-500 outline-none"
             autoComplete="current-password"
+            required
           />
-        </div>
-        {error && (
-          <p className="text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>
-        )}
-        <button
-          type="submit"
-          disabled={busy}
-          className="w-full py-2.5 rounded-lg bg-green-600 text-white font-medium hover:bg-green-700 disabled:opacity-60"
-        >
-          {busy ? t('common.loading') : t('auth.signIn')}
-        </button>
-        <p className="text-sm text-gray-600 dark:text-gray-400 text-center">
-          {t('auth.noAccount')}{' '}
-          <Link to="/register" className="text-green-600 dark:text-green-400 font-medium">
-            {t('auth.signUp')}
-          </Link>
-        </p>
-      </form>
+          {error && (
+            <p className="text-sm text-danger font-medium" role="alert">
+              {error}
+            </p>
+          )}
+          <Button type="submit" disabled={busy} className="w-full">
+            {busy ? t('common.loading') : t('auth.signIn')}
+          </Button>
+          <p className="text-sm text-ink-muted text-center">
+            {t('auth.noAccount')}{' '}
+            <Link to="/register" className="text-primary font-semibold hover:underline">
+              {t('auth.signUp')}
+            </Link>
+          </p>
+        </form>
+      </Card>
+
+      <Card className="mt-4 p-4 text-xs text-ink-muted space-y-1">
+        <p className="font-semibold text-ink text-sm">{t('auth.demoAccounts')}</p>
+        <p dir="ltr">patient@demo.com · Demo1234!</p>
+        <p dir="ltr">pharmacy@demo.com · Demo1234!</p>
+      </Card>
     </div>
   );
 }

@@ -46,6 +46,7 @@
     "emailExists": "This email is already registered",
     "passwordMismatch": "Passwords do not match",
     "demoNotice": "Demo app: do not use a real password.",
+    "demoAccounts": "Demo accounts",
     "loginSuccess": "Logged in successfully",
     "registerSuccess": "Account created successfully",
     "sessionExpired": "Session expired, please log in again",
