@@ -1,10 +1,17 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PackagePlus } from 'lucide-react';
 import type { Medicine, StockItem } from '../../../mock/types';
 import { getMyStock, addStock, updateStock, deleteStock } from '../../../services/stockService';
 import { searchMedicines } from '../../../services/medicineService';
 import { useAuth } from '../../auth/AuthContext';
 import { Loading, ErrorBox, EmptyBox } from '../../../components/States';
+import { Card } from '../../../components/ui/Card';
+import { Input } from '../../../components/ui/Input';
+import { Button } from '../../../components/ui/Button';
+import { Table, TableRow, TableCell } from '../../../components/ui/Table';
+import { StatCard } from '../../../components/ui/StatCard';
+import { Boxes, PackageCheck, AlertTriangle } from 'lucide-react';
 
 /**
  * Stock CRUD for the logged-in pharmacy owner.
@@ -20,7 +27,6 @@ export function StockPanel() {
   const [error, setError] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
 
-  // Add-form state
   const [medId, setMedId] = useState('');
   const [price, setPrice] = useState('');
   const [qty, setQty] = useState('');
@@ -104,75 +110,122 @@ export function StockPanel() {
   if (loading) return <Loading />;
   if (error && items.length === 0) return <ErrorBox message={error} onRetry={load} />;
 
-  const inputCls =
-    'rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm focus:ring-2 focus:ring-green-500 outline-none';
+  const totalUnits = items.reduce((sum, s) => sum + s.quantity, 0);
+  const lowStock = items.filter((s) => s.quantity <= 5).length;
 
   return (
-    <section>
-      <h2 className="text-lg font-semibold mb-3">{t('pharmacy.myStock')}</h2>
-      {flash && <p className="text-sm text-green-700 dark:text-green-400 mb-2" role="status">{flash}</p>}
-      {error && <p className="text-sm text-red-600 dark:text-red-400 mb-2" role="alert">{error}</p>}
+    <section className="space-y-5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <StatCard icon={Boxes} label={t('pharmacy.statSkus')} value={items.length} />
+        <StatCard icon={PackageCheck} label={t('pharmacy.statUnits')} value={totalUnits} />
+        <StatCard
+          icon={AlertTriangle}
+          label={t('pharmacy.statLow')}
+          value={lowStock}
+          hint={t('pharmacy.statLowHint')}
+        />
+      </div>
 
-      <form onSubmit={onSubmit} className="flex flex-wrap gap-2 items-end mb-4 p-3 rounded-lg bg-white dark:bg-gray-800 ring-1 ring-gray-200 dark:ring-gray-700">
-        <label className="text-sm">
-          <span className="block mb-1 text-gray-600 dark:text-gray-400">{t('pharmacy.medicine')}</span>
-          <select value={medId} onChange={(e) => setMedId(e.target.value)} disabled={!!editingId} className={inputCls}>
-            <option value="">{t('pharmacy.selectMedicine')}</option>
-            {medicines.map((m) => (
-              <option key={m.id} value={m.id}>{m.nameEn}</option>
-            ))}
-          </select>
-        </label>
-        <label className="text-sm">
-          <span className="block mb-1 text-gray-600 dark:text-gray-400">{t('pharmacy.price')}</span>
-          <input type="number" min="0" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} className={inputCls} />
-        </label>
-        <label className="text-sm">
-          <span className="block mb-1 text-gray-600 dark:text-gray-400">{t('pharmacy.quantity')}</span>
-          <input type="number" min="0" step="1" value={qty} onChange={(e) => setQty(e.target.value)} className={inputCls} />
-        </label>
-        <button type="submit" className="px-4 py-2 rounded-lg bg-green-600 text-white text-sm font-medium hover:bg-green-700">
+      {flash && (
+        <p className="text-sm text-primary font-medium" role="status">
+          {flash}
+        </p>
+      )}
+      {error && (
+        <p className="text-sm text-danger font-medium" role="alert">
+          {error}
+        </p>
+      )}
+
+      <Card className="p-4">
+        <h2 className="font-semibold text-ink mb-3 flex items-center gap-2">
+          <PackagePlus size={18} className="text-primary" aria-hidden="true" />
           {editingId ? t('pharmacy.update') : t('pharmacy.addStock')}
-        </button>
-        {editingId && (
-          <button type="button" onClick={resetForm} className="px-3 py-2 rounded-lg text-sm bg-gray-100 dark:bg-gray-700">
-            {t('common.cancel')}
-          </button>
-        )}
-      </form>
+        </h2>
+        <form onSubmit={onSubmit} className="flex flex-wrap gap-3 items-end">
+          <label className="text-sm">
+            <span className="block mb-1.5 text-ink-muted">{t('pharmacy.medicine')}</span>
+            <select
+              value={medId}
+              onChange={(e) => setMedId(e.target.value)}
+              disabled={!!editingId}
+              className="min-h-[44px] rounded-xl border border-edge bg-surface px-3 text-sm text-ink focus:ring-2 focus:ring-primary disabled:opacity-60"
+            >
+              <option value="">{t('pharmacy.selectMedicine')}</option>
+              {medicines.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.nameEn}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="w-32">
+            <Input
+              type="number"
+              min="0"
+              step="0.01"
+              label={t('pharmacy.price')}
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+            />
+          </div>
+          <div className="w-28">
+            <Input
+              type="number"
+              min="0"
+              step="1"
+              label={t('pharmacy.quantity')}
+              value={qty}
+              onChange={(e) => setQty(e.target.value)}
+            />
+          </div>
+          <Button type="submit">
+            {editingId ? t('pharmacy.update') : t('pharmacy.addStock')}
+          </Button>
+          {editingId && (
+            <Button type="button" variant="secondary" onClick={resetForm}>
+              {t('common.cancel')}
+            </Button>
+          )}
+        </form>
+      </Card>
 
       {items.length === 0 ? (
         <EmptyBox message={t('pharmacy.noStock')} />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm bg-white dark:bg-gray-800 rounded-lg ring-1 ring-gray-200 dark:ring-gray-700">
-            <thead>
-              <tr className="text-left border-b border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400">
-                <th className="p-3">{t('pharmacy.medicine')}</th>
-                <th className="p-3">{t('pharmacy.price')}</th>
-                <th className="p-3">{t('pharmacy.quantity')}</th>
-                <th className="p-3">{t('pharmacy.actions')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((s) => (
-                <tr key={s.id} className="border-b border-gray-100 dark:border-gray-700/50 last:border-0">
-                  <td className="p-3 font-medium">{medName(s.medicineId)}</td>
-                  <td className="p-3">{s.price}</td>
-                  <td className="p-3">{s.quantity}</td>
-                  <td className="p-3 space-x-2">
-                    <button onClick={() => onEdit(s)} className="text-green-700 dark:text-green-400 hover:underline">
-                      {t('common.edit')}
-                    </button>
-                    <button onClick={() => onDelete(s.id)} className="text-red-600 dark:text-red-400 hover:underline">
-                      {t('common.delete')}
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table
+          ariaLabel={t('pharmacy.myStock')}
+          headers={[
+            t('pharmacy.medicine'),
+            t('pharmacy.price'),
+            t('pharmacy.quantity'),
+            t('pharmacy.actions'),
+          ]}
+        >
+          {items.map((s) => (
+            <TableRow key={s.id}>
+              <TableCell className="font-medium">{medName(s.medicineId)}</TableCell>
+              <TableCell>{s.price}</TableCell>
+              <TableCell>{s.quantity}</TableCell>
+              <TableCell>
+                <span className="flex gap-3">
+                  <button
+                    onClick={() => onEdit(s)}
+                    className="min-h-[44px] text-primary font-semibold hover:underline"
+                  >
+                    {t('common.edit')}
+                  </button>
+                  <button
+                    onClick={() => onDelete(s.id)}
+                    className="min-h-[44px] text-danger font-semibold hover:underline"
+                  >
+                    {t('common.delete')}
+                  </button>
+                </span>
+              </TableCell>
+            </TableRow>
+          ))}
+        </Table>
       )}
     </section>
   );

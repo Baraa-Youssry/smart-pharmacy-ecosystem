@@ -1,16 +1,21 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Reservation } from '../../../mock/types';
+import { Inbox, CheckCircle2, XCircle } from 'lucide-react';
+import type { Reservation, ReservationStatus } from '../../../mock/types';
 import { getIncomingReservations, updateReservationStatus } from '../../../services/reservationService';
 import { getMedicine } from '../../../services/medicineService';
 import { useAuth } from '../../auth/AuthContext';
 import { Loading, ErrorBox, EmptyBox } from '../../../components/States';
+import { Card } from '../../../components/ui/Card';
+import { Badge, type BadgeTone } from '../../../components/ui/Badge';
+import { Button } from '../../../components/ui/Button';
+import { StatCard } from '../../../components/ui/StatCard';
 
-const statusColor: Record<string, string> = {
-  pending: 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-800 dark:text-yellow-200',
-  confirmed: 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-200',
-  rejected: 'bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-200',
-  cancelled: 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300',
+const statusTone: Record<ReservationStatus, BadgeTone> = {
+  pending: 'warning',
+  confirmed: 'success',
+  rejected: 'danger',
+  cancelled: 'neutral',
 };
 
 /** Incoming reservations: pharmacy confirms or rejects (pending only). */
@@ -60,49 +65,57 @@ export function IncomingPanel() {
   if (loading) return <Loading />;
   if (error && items.length === 0) return <ErrorBox message={error} onRetry={load} />;
 
+  const pending = items.filter((r) => r.status === 'pending').length;
+
   return (
-    <section>
-      <h2 className="text-lg font-semibold mb-3">{t('reservations.incoming')}</h2>
-      {error && <p className="text-sm text-red-600 dark:text-red-400 mb-2" role="alert">{error}</p>}
+    <section className="space-y-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <StatCard icon={Inbox} label={t('pharmacy.statIncoming')} value={items.length} />
+        <StatCard icon={CheckCircle2} label={t('pharmacy.statPending')} value={pending} />
+      </div>
+
+      {error && (
+        <p className="text-sm text-danger font-medium" role="alert">
+          {error}
+        </p>
+      )}
       {items.length === 0 ? (
         <EmptyBox message={t('reservations.noIncoming')} />
       ) : (
         <ul className="space-y-3">
           {items.map((r) => (
-            <li
-              key={r.id}
-              className="rounded-xl bg-white dark:bg-gray-800 p-4 shadow-sm ring-1 ring-gray-200 dark:ring-gray-700 flex flex-wrap items-center justify-between gap-3"
-            >
-              <div>
-                <p className="font-medium">{medNames[r.medicineId] ?? `#${r.medicineId}`}</p>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  {t('reservations.patient')}: #{r.patientId} ·{' '}
-                  {t('reservations.quantity')}: {r.quantity} ·{' '}
-                  {t('reservations.total')}: {(r.unitPrice * r.quantity).toFixed(2)} {t('common.currency')}
-                </p>
-                <p className="text-xs text-gray-400 mt-1">{new Date(r.createdAt).toLocaleString()}</p>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${statusColor[r.status]}`}>
-                  {t(`reservations.${r.status}`)}
-                </span>
-                {r.status === 'pending' && (
-                  <>
-                    <button
-                      onClick={() => setStatus(r.id, 'confirmed')}
-                      className="px-3 py-1.5 rounded-lg text-sm bg-green-600 text-white hover:bg-green-700"
-                    >
-                      {t('reservations.confirm')}
-                    </button>
-                    <button
-                      onClick={() => setStatus(r.id, 'rejected')}
-                      className="px-3 py-1.5 rounded-lg text-sm bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/50"
-                    >
-                      {t('reservations.reject')}
-                    </button>
-                  </>
-                )}
-              </div>
+            <li key={r.id}>
+              <Card className="p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-medium text-ink">
+                    {medNames[r.medicineId] ?? `#${r.medicineId}`}
+                  </p>
+                  <p className="text-sm text-ink-muted">
+                    {t('reservations.patient')}: #{r.patientId} ·{' '}
+                    {t('reservations.quantity')}: {r.quantity} ·{' '}
+                    {t('reservations.total')}:{' '}
+                    {(r.unitPrice * r.quantity).toFixed(2)} {t('common.currency')}
+                  </p>
+                  <p className="text-xs text-ink-muted mt-1">
+                    {new Date(r.createdAt).toLocaleString()}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone={statusTone[r.status]}>{t(`reservations.${r.status}`)}</Badge>
+                  {r.status === 'pending' && (
+                    <>
+                      <Button onClick={() => setStatus(r.id, 'confirmed')}>
+                        <CheckCircle2 size={16} aria-hidden="true" />
+                        {t('reservations.confirm')}
+                      </Button>
+                      <Button variant="danger" onClick={() => setStatus(r.id, 'rejected')}>
+                        <XCircle size={16} aria-hidden="true" />
+                        {t('reservations.reject')}
+                      </Button>
+                    </>
+                  )}
+                </div>
+              </Card>
             </li>
           ))}
         </ul>

@@ -122,7 +122,13 @@
     "stockAdded": "Stock item added",
     "stockUpdated": "Stock updated",
     "stockDeleted": "Stock item removed",
-    "ownerOnly": "Only the pharmacy owner can edit this stock."
+    "ownerOnly": "Only the pharmacy owner can edit this stock.",
+    "statSkus": "Stock SKUs",
+    "statUnits": "Total units",
+    "statLow": "Low stock (≤5)",
+    "statLowHint": "Consider restocking",
+    "statIncoming": "Incoming reservations",
+    "statPending": "Awaiting action"
   },
   "validation": {
     "required": "This field is required",
