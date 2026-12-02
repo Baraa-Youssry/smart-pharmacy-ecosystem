@@ -140,5 +140,10 @@
     "notFound": "Not found",
     "forbidden": "You do not have permission to do that",
     "generic": "Something went wrong. Please try again."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "hint": "The page you are looking for does not exist or has been moved.",
+    "backHome": "Back to home"
   }
 }

@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from '../features/auth/AuthContext';
 import { Layout } from './Layout';
 import { ProtectedRoute } from './ProtectedRoute';
@@ -8,6 +8,7 @@ import { HomePage } from '../features/medicines/pages/HomePage';
 import { AvailabilityPage } from '../features/medicines/pages/AvailabilityPage';
 import { MyReservationsPage } from '../features/reservations/pages/MyReservationsPage';
 import { PharmacyDashboardPage } from '../features/pharmacy/pages/PharmacyDashboardPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 
 export function App() {
   return (
@@ -34,7 +35,7 @@ export function App() {
             </Route>
           </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
