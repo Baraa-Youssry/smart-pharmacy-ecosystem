@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Reservation } from '../../../mock/types';
+import { CalendarX2 } from 'lucide-react';
+import type { Reservation, ReservationStatus } from '../../../mock/types';
 import { getMyReservations, updateReservationStatus } from '../../../services/reservationService';
 import { getMedicine } from '../../../services/medicineService';
 import { getPharmacyNames } from '../../../services/pharmacyService';
 import { useAuth } from '../../auth/AuthContext';
 import { Loading, ErrorBox, EmptyBox } from '../../../components/States';
+import { Card } from '../../../components/ui/Card';
+import { Badge, type BadgeTone } from '../../../components/ui/Badge';
+import { Button } from '../../../components/ui/Button';
 
-const statusColor: Record<string, string> = {
-  pending: 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-800 dark:text-yellow-200',
-  confirmed: 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-200',
-  rejected: 'bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-200',
-  cancelled: 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300',
+const statusTone: Record<ReservationStatus, BadgeTone> = {
+  pending: 'warning',
+  confirmed: 'success',
+  rejected: 'danger',
+  cancelled: 'neutral',
 };
 
 /** Patient page: list my reservations and cancel pending ones. */
@@ -65,41 +69,43 @@ export function MyReservationsPage() {
 
   if (loading) return <Loading />;
   if (error) return <ErrorBox message={error} onRetry={load} />;
-  if (items.length === 0) return <EmptyBox message={t('reservations.noReservations')} />;
+  if (items.length === 0) {
+    return <EmptyBox message={t('reservations.noReservations')} />;
+  }
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-4">{t('reservations.title')}</h1>
+      <h1 className="text-2xl font-bold mb-4 flex items-center gap-2">
+        <CalendarX2 size={24} className="text-primary" aria-hidden="true" />
+        {t('reservations.title')}
+      </h1>
       <ul className="space-y-3">
         {items.map((r) => (
-          <li
-            key={r.id}
-            className="rounded-xl bg-white dark:bg-gray-800 p-4 shadow-sm ring-1 ring-gray-200 dark:ring-gray-700 flex flex-wrap items-center justify-between gap-3"
-          >
-            <div>
-              <p className="font-medium">
-                {names[r.id]?.med} · {names[r.id]?.ph}
-              </p>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                {t('reservations.quantity')}: {r.quantity} ·{' '}
-                {t('reservations.unitPrice')}: {r.unitPrice} {t('common.currency')} ·{' '}
-                {t('reservations.total')}: {(r.unitPrice * r.quantity).toFixed(2)} {t('common.currency')}
-              </p>
-              <p className="text-xs text-gray-400 mt-1">{new Date(r.createdAt).toLocaleString()}</p>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${statusColor[r.status]}`}>
-                {t(`reservations.${r.status}`)}
-              </span>
-              {r.status === 'pending' && (
-                <button
-                  onClick={() => onCancel(r.id)}
-                  className="px-3 py-1.5 rounded-lg text-sm bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/50"
-                >
-                  {t('reservations.cancel')}
-                </button>
-              )}
-            </div>
+          <li key={r.id}>
+            <Card className="p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-medium text-ink">
+                  {names[r.id]?.med} · {names[r.id]?.ph}
+                </p>
+                <p className="text-sm text-ink-muted">
+                  {t('reservations.quantity')}: {r.quantity} ·{' '}
+                  {t('reservations.unitPrice')}: {r.unitPrice} {t('common.currency')} ·{' '}
+                  {t('reservations.total')}: {(r.unitPrice * r.quantity).toFixed(2)}{' '}
+                  {t('common.currency')}
+                </p>
+                <p className="text-xs text-ink-muted mt-1">
+                  {new Date(r.createdAt).toLocaleString()}
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <Badge tone={statusTone[r.status]}>{t(`reservations.${r.status}`)}</Badge>
+                {r.status === 'pending' && (
+                  <Button variant="danger" onClick={() => onCancel(r.id)}>
+                    {t('reservations.cancel')}
+                  </Button>
+                )}
+              </div>
+            </Card>
           </li>
         ))}
       </ul>
