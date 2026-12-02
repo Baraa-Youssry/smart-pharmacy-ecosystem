@@ -7,11 +7,7 @@ import { RegisterPage } from '../features/auth/pages/RegisterPage';
 import { HomePage } from '../features/medicines/pages/HomePage';
 import { AvailabilityPage } from '../features/medicines/pages/AvailabilityPage';
 import { MyReservationsPage } from '../features/reservations/pages/MyReservationsPage';
-
-// Pharmacy dashboard is wired in Phase 5.
-function PharmacyPlaceholder() {
-  return <div className="py-16 text-center text-gray-500 dark:text-gray-400">Dashboard — Phase 5</div>;
-}
+import { PharmacyDashboardPage } from '../features/pharmacy/pages/PharmacyDashboardPage';
 
 export function App() {
   return (
@@ -34,7 +30,7 @@ export function App() {
 
             {/* Pharmacy-only */}
             <Route element={<ProtectedRoute role="pharmacy" />}>
-              <Route path="/pharmacy" element={<PharmacyPlaceholder />} />
+              <Route path="/pharmacy" element={<PharmacyDashboardPage />} />
             </Route>
           </Route>
 
