@@ -120,7 +120,10 @@
     "mapRegion": "Cairo"
   },
   "reservations": {
-    "title": "My reservations",
+    "title": "My Reservations",
+    "subtitle": "Track pickup approvals and manage your active medicine holds",
+    "newSearch": "New search",
+    "findAnother": "Find another pharmacy",
     "incoming": "Incoming reservations",
     "medicine": "Medicine",
     "pharmacy": "Pharmacy",
