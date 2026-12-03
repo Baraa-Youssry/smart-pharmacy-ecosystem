@@ -5,17 +5,11 @@ import type { Medicine, StockItem } from '../../../mock/types';
 import { getMyStock, addStock, updateStock, deleteStock } from '../../../services/stockService';
 import { searchMedicines } from '../../../services/medicineService';
 import { useAuth } from '../../auth/AuthContext';
-import { Loading, ErrorBox, EmptyBox } from '../../../components/States';
+import { Loading, ErrorBox } from '../../../components/States';
 import { Card } from '../../../components/ui/Card';
 import { Input } from '../../../components/ui/Input';
 import { Button } from '../../../components/ui/Button';
-import { Badge, type BadgeTone } from '../../../components/ui/Badge';
-
-function stockTone(qty: number): BadgeTone {
-  if (qty === 0) return 'danger';
-  if (qty <= 5) return 'warning';
-  return 'success';
-}
+import { StockTable } from './StockTable';
 
 /** Stock CRUD for the logged-in pharmacy owner (ownership checked in the service). */
 export function StockPanel() {
@@ -52,11 +46,6 @@ export function StockPanel() {
   }, [user, t, i18n.language]);
 
   const medOf = (id: string) => medicines.find((x) => x.id === id);
-  const medName = (id: string) => {
-    const m = medOf(id);
-    if (!m) return `#${id}`;
-    return i18n.language === 'ar' ? m.nameAr : m.nameEn;
-  };
 
   const resetForm = () => {
     setMedId('');
@@ -118,7 +107,6 @@ export function StockPanel() {
     if (!needle) return true;
     const m = medOf(s.medicineId);
     return (
-      medName(s.medicineId).toLowerCase().includes(needle) ||
       (m?.nameEn.toLowerCase().includes(needle) ?? false) ||
       (m?.nameAr.includes(filter.trim()) ?? false)
     );
@@ -137,8 +125,7 @@ export function StockPanel() {
         </p>
       )}
 
-      {/* Add / edit form */}
-      <Card className="p-4" >
+      <Card className="p-4">
         <div id="stock-add-form" className="scroll-mt-28">
           <h2 className="font-semibold text-ink mb-3 flex items-center gap-2">
             <PackagePlus size={18} className="text-primary" aria-hidden="true" />
@@ -194,7 +181,6 @@ export function StockPanel() {
         </div>
       </Card>
 
-      {/* Filter */}
       <div className="relative max-w-md w-full">
         <Search
           size={18}
@@ -211,85 +197,13 @@ export function StockPanel() {
         />
       </div>
 
-      {items.length === 0 ? (
-        <EmptyBox message={t('pharmacy.noStock')} />
-      ) : (
-        <div className="rounded-card border border-edge bg-surface overflow-x-auto shadow-card">
-          <table className="w-full text-start border-collapse min-w-[640px]">
-            <thead className="bg-surface-2 border-b border-edge">
-              <tr>
-                <th scope="col" className="py-3 px-4 text-start text-sm font-semibold text-ink-muted">
-                  {t('pharmacy.medicine')}
-                </th>
-                <th scope="col" className="py-3 px-4 text-start text-sm font-semibold text-ink-muted">
-                  {t('pharmacy.category')}
-                </th>
-                <th scope="col" className="py-3 px-4 text-start text-sm font-semibold text-ink-muted">
-                  {t('pharmacy.price')}
-                </th>
-                <th scope="col" className="py-3 px-4 text-start text-sm font-semibold text-ink-muted">
-                  {t('pharmacy.quantity')}
-                </th>
-                <th scope="col" className="py-3 px-4 text-start text-sm font-semibold text-ink-muted">
-                  {t('pharmacy.status')}
-                </th>
-                <th scope="col" className="py-3 px-4 text-start text-sm font-semibold text-ink-muted">
-                  {t('pharmacy.actions')}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-edge">
-              {visible.map((s) => {
-                const m = medOf(s.medicineId);
-                const tone = stockTone(s.quantity);
-                const label =
-                  s.quantity === 0
-                    ? t('availability.outOfStock')
-                    : tone === 'warning'
-                      ? t('availability.lowStock')
-                      : t('availability.inStock');
-                return (
-                  <tr key={s.id}>
-                    <td className="py-3 px-4">
-                      <span className="block text-sm font-medium text-ink">{medName(s.medicineId)}</span>
-                      {m && (
-                        <span className="block text-xs text-ink-muted" dir="rtl">
-                          {m.nameAr}
-                          {m.rxRequired ? ' · Rx' : ''}
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3 px-4 text-sm text-ink-muted">
-                      {i18n.language === 'ar' ? m?.categoryAr ?? '—' : m?.categoryEn ?? '—'}
-                    </td>
-                    <td className="py-3 px-4 text-sm text-ink tabular-nums">{s.price.toFixed(2)}</td>
-                    <td className="py-3 px-4 text-sm text-ink tabular-nums">{s.quantity}</td>
-                    <td className="py-3 px-4">
-                      <Badge tone={tone}>{label}</Badge>
-                    </td>
-                    <td className="py-3 px-4">
-                      <span className="flex gap-3">
-                        <button
-                          onClick={() => onEdit(s)}
-                          className="min-h-[44px] text-primary font-semibold text-sm hover:underline"
-                        >
-                          {t('common.edit')}
-                        </button>
-                        <button
-                          onClick={() => onDelete(s.id)}
-                          className="min-h-[44px] text-danger font-semibold text-sm hover:underline"
-                        >
-                          {t('common.delete')}
-                        </button>
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <StockTable
+        items={visible}
+        medicines={medicines}
+        language={i18n.language}
+        onEdit={onEdit}
+        onDelete={onDelete}
+      />
     </section>
   );
 }
