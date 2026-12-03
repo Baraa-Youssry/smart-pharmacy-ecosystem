@@ -144,7 +144,15 @@
     "noIncoming": "No incoming reservations."
   },
   "pharmacy": {
-    "dashboard": "Pharmacy dashboard",
+    "dashboard": "Pharmacy Dashboard",
+    "dashboardSubtitle": "Manage live inventory, EGP pricing, and incoming patient reservations",
+    "addMedicine": "Add medicine",
+    "stats": "Key metrics",
+    "tabStock": "Stock",
+    "tabReservations": "Reservations",
+    "category": "Category",
+    "status": "Status",
+    "filterPlaceholder": "Filter stock by medicine name...",
     "myStock": "My stock",
     "medicine": "Medicine",
     "price": "Price (EGP)",
