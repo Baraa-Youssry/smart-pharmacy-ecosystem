@@ -57,7 +57,11 @@
     "loginSuccess": "Logged in successfully",
     "registerSuccess": "Account created successfully",
     "sessionExpired": "Session expired, please log in again",
-    "welcome": "Welcome, {{name}}"
+    "welcome": "Welcome, {{name}}",
+    "welcomeBack": "Welcome back",
+    "loginSubtitle": "Sign in to reserve medicines or manage your pharmacy stock",
+    "createAccount": "Create your account",
+    "registerSubtitle": "Join to reserve nearby stock or run a pharmacy portal"
   },
   "home": {
     "title": "Find your medicine in stock nearby, reserve in seconds",

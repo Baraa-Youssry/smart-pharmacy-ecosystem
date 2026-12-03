@@ -1,14 +1,15 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { UserPlus } from 'lucide-react';
+import { Store, Shield, UserPlus } from 'lucide-react';
 import { useAuth } from '../AuthContext';
 import type { Role } from '../../../mock/types';
+import { ThemeToggle } from '../../../components/ThemeToggle';
 import { Card } from '../../../components/ui/Card';
 import { Input } from '../../../components/ui/Input';
 import { Button } from '../../../components/ui/Button';
 
-/** Sign-up form (patient / pharmacy roles, demo warning required). */
+/** Sign-up form: minimal auth header, centered card, segmented role control. */
 export function RegisterPage() {
   const { t } = useTranslation();
   const { register } = useAuth();
@@ -49,91 +50,114 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="max-w-sm mx-auto mt-10">
-      <h1 className="text-2xl font-bold mb-2 flex items-center gap-2">
-        <UserPlus size={24} className="text-primary" aria-hidden="true" />
-        {t('auth.register')}
-      </h1>
-      {/* Demo warning — required by the spec. */}
-      <p className="text-sm text-notice-text mb-4" role="note">
-        ⚠ {t('auth.demoNotice')}
-      </p>
-      <Card className="p-6">
-        <form onSubmit={onSubmit} className="space-y-4">
-          <Input
-            id="name"
-            label={t('auth.fullName')}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            autoComplete="name"
-            required
-          />
-          <Input
-            id="email"
-            type="email"
-            label={t('auth.email')}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-            required
-          />
-          <Input
-            id="password"
-            type="password"
-            label={t('auth.password')}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="new-password"
-            required
-          />
-          <Input
-            id="confirm"
-            type="password"
-            label={`${t('auth.password')} (confirm)`}
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-            autoComplete="new-password"
-            required
-          />
+    <div className="min-h-screen flex flex-col bg-bg">
+      <header className="h-16 md:h-20 border-b border-edge bg-surface">
+        <div className="mx-auto max-w-7xl px-4 h-full flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2.5">
+            <span className="w-9 md:w-10 h-9 md:h-10 rounded-md bg-primary flex items-center justify-center text-white">
+              <Store size={20} aria-hidden="true" />
+            </span>
+            <span className="font-semibold text-ink text-base md:text-lg">
+              {t('common.brandName')}
+            </span>
+          </Link>
+          <ThemeToggle />
+        </div>
+      </header>
 
-          <fieldset>
-            <legend className="text-sm font-medium text-ink mb-2">{t('auth.role')}</legend>
-            <div className="flex gap-4">
-              {(['patient', 'pharmacy'] as Role[]).map((r) => (
-                <label
-                  key={r}
-                  className="flex items-center gap-2 text-sm cursor-pointer min-h-[44px]"
-                >
-                  <input
-                    type="radio"
-                    name="role"
-                    value={r}
-                    checked={role === r}
-                    onChange={() => setRole(r)}
-                    className="accent-primary w-4 h-4"
-                  />
-                  {t(`auth.${r}`)}
-                </label>
-              ))}
+      <main className="flex-1 flex items-center justify-center p-4">
+        <Card className="w-full max-w-md p-6 sm:p-8 flex flex-col gap-5">
+          <div className="text-center flex flex-col gap-1">
+            <h1 className="text-2xl font-semibold text-ink">{t('auth.createAccount')}</h1>
+            <p className="text-sm text-ink-muted">{t('auth.registerSubtitle')}</p>
+          </div>
+
+          {/* Segmented role control (functional here — determines dashboard) */}
+          <div
+            role="tablist"
+            aria-label={t('auth.role')}
+            className="grid grid-cols-2 p-1 rounded-md bg-surface-2 border border-edge"
+          >
+            {(['patient', 'pharmacy'] as Role[]).map((r) => (
+              <button
+                key={r}
+                type="button"
+                role="tab"
+                aria-selected={role === r}
+                onClick={() => setRole(r)}
+                className={`min-h-[40px] rounded-sm text-sm font-semibold transition-colors ${
+                  role === r
+                    ? 'bg-surface text-ink shadow-sm'
+                    : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                {t(`auth.${r}`)}
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={onSubmit} className="flex flex-col gap-4">
+            <Input
+              id="name"
+              label={t('auth.fullName')}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              autoComplete="name"
+              required
+            />
+            <Input
+              id="email"
+              type="email"
+              label={t('auth.email')}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              required
+            />
+            <Input
+              id="password"
+              type="password"
+              label={t('auth.password')}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="new-password"
+              required
+            />
+            <Input
+              id="confirm"
+              type="password"
+              label={`${t('auth.password')} (confirm)`}
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              autoComplete="new-password"
+              required
+            />
+
+            <div className="rounded-md bg-notice-bg border border-edge px-3 py-2.5 flex items-start gap-2 text-sm text-notice-text">
+              <Shield size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{t('auth.demoNotice')}</span>
             </div>
-          </fieldset>
 
-          {error && (
-            <p className="text-sm text-danger font-medium" role="alert">
-              {error}
-            </p>
-          )}
-          <Button type="submit" disabled={busy} className="w-full">
-            {busy ? t('common.loading') : t('auth.signUp')}
-          </Button>
+            {error && (
+              <p className="text-sm text-danger font-medium" role="alert">
+                {error}
+              </p>
+            )}
+
+            <Button type="submit" disabled={busy} className="w-full min-h-[48px]">
+              <UserPlus size={16} aria-hidden="true" />
+              {busy ? t('common.loading') : t('auth.signUp')}
+            </Button>
+          </form>
+
           <p className="text-sm text-ink-muted text-center">
             {t('auth.hasAccount')}{' '}
             <Link to="/login" className="text-primary font-semibold hover:underline">
               {t('auth.signIn')}
             </Link>
           </p>
-        </form>
-      </Card>
+        </Card>
+      </main>
     </div>
   );
 }
